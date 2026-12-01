@@ -630,6 +630,54 @@ A backend is one module exposing `detect()`, `run()`, `df_builders`,
 `format_summary()`, and an optional `stacks` builder (which unlocks flame graphs).
 See any of `etw/`, `jvm/`, `cdb/` for the pattern.
 
+## Optional Station core
+
+Node CPU capture can use Station's standalone native core. It needs no model,
+account, editor, repository index or full Station daemon. Python remains the
+default engine for existing installations.
+
+Build in a current LLM Station checkout that includes `core/devtools`:
+
+```sh
+cmake -S core/devtools -B build/core -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release
+ctest --test-dir build/core -C Release --output-on-failure
+```
+
+Then configure the ai-grind process (use the absolute executable path):
+
+```sh
+export DEVTOOLS_MCP_NODE_ENGINE=station
+export DEVTOOLS_MCP_STATION_CORE=/path/to/llm-station/build/core/station-core
+uv run devtools-mcp
+```
+
+Existing `devtools_run(suite="node", tool="cpu", binary="/path/to/script.js")`
+calls now capture through native MCP. Analyze, compare and render flame graphs
+using the returned run ID as usual. Capture timestamps, native engine identity,
+canonical stacks and raw profiles survive restart. Native artifacts live under
+`DEVTOOLS_MCP_DATA/station-core` (default `~/.devtools-mcp/station-core`); ai-grind
+also retains its own copy for querying when Station is unavailable. Native
+capture failures are reported without retrying the workload in Python.
+
+Set `DEVTOOLS_MCP_NODE_ENGINE=python` to return to Python capture. Other native
+verbs are not enabled yet. Each process has an explicit engine selection; this
+preview does not transfer ownership of an existing tracker or delete old data.
+
+Inspect tracker migration coverage without modifying the store:
+
+```sh
+uv run python -m devtools_mcp.station.migration /path/to/tracker.db
+```
+
+The report includes records the native importer would omit and blocks automatic
+ownership transfer. See [the delivery ledger](docs/station-progression.md) for
+remaining release gates and verification commands.
+
+Native CPU stacks retain file paths and line numbers. Compare two captures from
+the same engine; mixing legacy name-only Python frames with native frames is
+rejected rather than presented as a performance regression.
+
 ## License
 
 MIT
