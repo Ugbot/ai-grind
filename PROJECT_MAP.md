@@ -116,3 +116,14 @@ copied from upstream, never moved. Full breakdown in `skills/README.md`.
   text, or comments.
 - To add or refresh a harvested asset: edit `skills/sources.toml`, run
   `python skills/harvest.py`, then `python skills/sync.py --target <t>`.
+
+## Station progression
+
+`node/station_core.py` is the explicit local native MCP client, separate from
+`station/client.py` (remote platform REST). `DEVTOOLS_MCP_NODE_ENGINE=station`
+selects Node CPU capture through the standalone Station core. Versioned envelopes
+preserve engine provenance; the existing run store keeps a queryable local copy.
+`station/migration.py` reports tracker-import coverage without changing the DB.
+Tracker schema v7 preserves existing links while admitting codegraph identity.
+Recipe schema v2 adds immutable execution snapshots and explicit-input cache keys.
+See `docs/station-progression.md` for setup and rollout gates.
